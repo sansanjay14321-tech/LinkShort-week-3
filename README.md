@@ -1,54 +1,151 @@
-# LinkShort-week-2
-LinkShort – URL Shortener
+# LinkShort-week-3
+LinkShort – Week 3
 
-Project Description
+Project Overview
 
-LinkShort is a URL Shortener application that converts long URLs into short and easy-to-share links.
+LinkShort is a URL Shortener application that converts long URLs into short links. Week 3 focuses on storing links permanently using SQLite, tracking clicks, and displaying link statistics through a dashboard.
 
 Technologies Used
 
+- Node.js
+- Express.js
+- SQLite
+- better-sqlite3
 - HTML
 - CSS
 - JavaScript
-- Node.js
-- Express.js
+- Thunder Client
 
-Features
+Week 3 Features
 
-- Shorten long URLs
-- Custom URL aliases
-- Duplicate alias validation
-- Invalid URL validation
-- URL history
-- Copy short links
-- Full CRUD API operations
+1. SQLite Database Integration
 
-API Endpoints
+- Connected the application to SQLite.
+- Created the "links" table.
+- Stored shortened links in the database.
+- Saved link information permanently.
 
-Method| Endpoint| Purpose
-POST| /api/links| Create link
-GET| /api/links| Get all links
-GET| /api/links/:code| Get one link
-PUT| /api/links/:code| Update link
-DELETE| /api/links/:code| Delete link
+2. CRUD Operations Using SQLite
 
-How to Run
+- Create a new short link.
+- Retrieve all links.
+- Retrieve one link by code.
+- Update an existing link.
+- Delete a link.
 
-1. Install Node.js.
-2. Install dependencies:
+3. Click Tracking
 
-"npm install"
+- Count the number of clicks for each short link.
+- Update the click count when a link is visited.
+- Store the last-clicked timestamp.
 
-3. Start the server:
+4. Statistics API
 
-"node server.js"
+- Retrieve statistics for an individual link.
+- Display the short code.
+- Display the original URL.
+- Display the total clicks.
+- Display creation and last-clicked dates.
 
-4. Open http://localhost:3000
+API Endpoint:
+"GET /api/links/:code/stats"
 
-API Testing
+5. Popular Links
 
-Thunder Client – 8/8 tests completed.
+- Sort links based on click counts.
+- Display popular links on the dashboard.
 
-Author
+API Endpoint:
+"GET /api/links?sort=popular"
 
-Sanjay
+6. Dashboard
+
+Created a separate dashboard page to display:
+
+- Total Links
+- Total Clicks
+- Popular Links
+- Recent Links
+
+7. Error Handling
+
+- Added centralized error-handling middleware.
+- Return an appropriate error response for server errors.
+
+Database Structure
+
+Table Name: "links"
+
+Column| Description
+code| Short link code
+url| Original URL
+clicks| Total clicks
+created_at| Link creation date
+last_clicked| Last click date
+
+Project Structure
+
+LinkShort/
+│
+├── public/
+│   ├── dashboard.html
+│   ├── dashboard.css
+│   ├── dashboard.js
+│   ├── index.html
+│   ├── script.js
+│   └── style.css
+│
+├── routes/
+│   └── links.js
+│
+├── db.js
+├── links.db
+├── server.js
+├── package.json
+└── README.md
+
+How to Run the Project
+
+1. Open the project in VS Code.
+2. Open the terminal.
+3. Install dependencies:
+
+npm install
+
+4. Start the server:
+
+node server.js
+
+5. Open the application:
+
+"http://localhost:3000"
+
+6. Open the dashboard:
+
+"http://localhost:3000/dashboard.html"
+
+Testing
+
+Test the following using Thunder Client:
+
+- [x] Create short link
+- [x] Get all links
+- [x] Get one link
+- [x] Update link
+- [x] Delete link
+- [x] Custom alias
+- [x] Duplicate alias validation
+- [x] Invalid URL validation
+- [x] SQLite database connection
+- [x] Click tracking
+- [x] Statistics API
+- [x] Popular links API
+- [x] Dashboard display
+
+Week 3 Outcome
+
+Successfully integrated SQLite database storage, click tracking, link statistics, popular links sorting, and a separate dashboard into the LinkShort application.
+
+Developer
+
+SANJAY S

@@ -1,8 +1,9 @@
 const express = require('express');
+const db = require('../db');
 
 const router = express.Router();
 
-function makeCode(links) {
+function makeCode() {
     const characters =
         'abcdefghijklmnopqrstuvwxyz0123456789';
 
@@ -16,8 +17,9 @@ function makeCode(links) {
                 Math.floor(Math.random() * characters.length)
             ];
         }
-    } while (links.some(link => link.code === code));
-
+    } while (
+    db.prepare('SELECT code FROM links WHERE code = ?').get(code)
+    );
     return code;
 }
 
@@ -34,7 +36,7 @@ function isValidUrl(value) {
     }
 }
 
-module.exports = (links) => {
+module.exports = () => {
 
     router.post('/', (req, res) => {
         const { url, alias } = req.body || {};
@@ -49,101 +51,139 @@ module.exports = (links) => {
 
         if (alias !== undefined && alias !== '') {
 
-            if (
-                typeof alias !== 'string' ||
-                !/^[a-zA-Z0-9-]{3,20}$/.test(alias) ||
-                alias.toLowerCase() === 'api'
-            ) {
-                return res.status(400).json({
-                    message: 'Invalid alias'
-                });
-            }
+    if (
+        typeof alias !== 'string' ||
+        !/^[a-zA-Z0-9]{3,20}$/.test(alias) ||
+        alias.toLowerCase() === 'api'
+    ) {
+        return res.status(400).json({
+            message: 'Invalid alias'
+        });
+    }
 
-            if (links.some(link => link.code === alias)) {
-                return res.status(409).json({
-                    message: 'Alias already exists'
-                });
-            }
+    if (db.prepare('SELECT code FROM links WHERE code = ?').get(alias)) {
+        return res.status(409).json({
+            message: 'Alias already exists'
+        });
+    }
 
-            code = alias;
+    code = alias;
 
-        } else {
-            code = makeCode(links);
-        }
+} else {
+    code = makeCode();
+}
+     db.prepare(
+    'INSERT INTO links (code, url) VALUES (?, ?)'
+    ).run(code, url);
 
-        const newLink = {
-            code,
-            url,
-            createdAt: new Date().toISOString()
-        };
+    const newLink = db.prepare(
+     'SELECT * FROM links WHERE code = ?'
+    ).get(code);
 
-        links.push(newLink);
+     res.status(201).json(newLink);
+}); 
 
-        res.status(201).json(newLink);
-    });
+router.get('/', (req, res) => {
+    const sort = req.query.sort;
+    let links;
 
-    router.get('/', (req, res) => {
-        res.json(links);
-    });
+    if (sort === 'popular') {
+        links = db.prepare(`
+            SELECT * FROM links
+            ORDER BY clicks DESC
+        `).all();
+    } else {
+        links = db.prepare(`
+            SELECT * FROM links
+            ORDER BY created_at DESC
+        `).all();
+    }
 
-    router.get('/:code', (req, res) => {
-        const link = links.find(
-            item => item.code === req.params.code
-        );
+    res.status(200).json(links);
+});
 
-        if (!link) {
-            return res.status(404).json({
-                message: 'Link not found'
-            });
-        }
+router.get('/:code/stats', (req, res) => {
+    const stats = db.prepare(`
+        SELECT code, url, clicks, created_at, last_clicked
+        FROM links
+        WHERE code = ?
+    `).get(req.params.code);
 
-        res.json(link);
-    });
+    if (!stats) {
+        return res.status(404).json({ message: 'Link not found' });
+    }
+
+    res.status(200).json(stats);
+});
+
+router.get('/:code', (req, res) => {
+    const link = db.prepare(
+        'SELECT * FROM links WHERE code = ?'
+    ).get(req.params.code);
+
+    if (!link) {
+        return res.status(404).json({
+            message: 'Link not found'
+        });
+    }
+
+    res.status(200).json(link);
+});
 
     router.put('/:code', (req, res) => {
-        const link = links.find(
-            item => item.code === req.params.code
-        );
+    const { url } = req.body || {};
 
-        if (!link) {
-            return res.status(404).json({
-                message: 'Link not found'
-            });
-        }
+    const link = db.prepare(
+        'SELECT * FROM links WHERE code = ?'
+    ).get(req.params.code);
 
-        const { url } = req.body || {};
-
-        if (typeof url !== 'string' || !isValidUrl(url)) {
-            return res.status(400).json({
-                message: 'Invalid URL'
-            });
-        }
-
-        link.url = url;
-
-        res.json({
-            message: 'Link updated successfully',
-            link
+    if (!link) {
+        return res.status(404).json({
+            message: 'Link not found'
         });
+    }
+
+    if (typeof url !== 'string' || !isValidUrl(url)) {
+        return res.status(400).json({
+            message: 'Invalid URL'
+        });
+    }
+
+    db.prepare(
+        'UPDATE links SET url = ? WHERE code = ?'
+    ).run(url, req.params.code);
+
+    const updatedLink = db.prepare(
+        'SELECT * FROM links WHERE code = ?'
+    ).get(req.params.code);
+
+    res.status(200).json({
+        message: 'Link updated successfully',
+        link: updatedLink
     });
+});
 
-    router.delete('/:code', (req, res) => {
-        const index = links.findIndex(
-            item => item.code === req.params.code
-        );
+  router.delete('/:code', (req, res) => {
+    const { code } = req.params;
 
-        if (index === -1) {
-            return res.status(404).json({
-                message: 'Link not found'
-            });
-        }
+    const link = db.prepare(
+        'SELECT * FROM links WHERE code = ?'
+    ).get(code);
 
-        const deletedLink = links.splice(index, 1)[0];
-
-        res.json({
-            message: 'Link deleted successfully',
-            link: deletedLink
+    if (!link) {
+        return res.status(404).json({
+            message: 'Link not found'
         });
+    }
+
+    db.prepare(
+        'DELETE FROM links WHERE code = ?'
+    ).run(code);
+
+    res.status(200).json({
+        message: 'Link deleted successfully',
+        link: link
+    });
 });
 
     return router;

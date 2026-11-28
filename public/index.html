@@ -3,31 +3,63 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>LinkShort - URL Shortener</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-    <div class="container">
-        <h1>LinkShort</h1>
-        <p>Make your long URLs short and simple!</p>
+    <header class="navbar">
 
-        <input
-            type="url"
-            id="longUrl"
-            placeholder="Enter your long URL"
-        >
+        <a href="/dashboard.html">DASHBOARD</a>
+    </header>
 
-        <button id="shortenBtn">Shorten URL</button>
+    <main class="container">
 
-        <div id="result"></div>
-        <div id="history">
-        <h2>URL History</h2>
-        <button id="historyBtn">Show History</button>
-        <div id="historyList"></div>
-        </div>
-        </div>
+        <section class="hero">
+            <h1>LinkShort</h1>
+            <p>Make your long URLs short and simple!</p>
+        </section>
+
+        <section class="shortener">
+
+            <h2>Shorten Your URL</h2>
+
+            <input
+                type="url"
+                id="longUrl"
+                placeholder="Enter your long URL"
+            >
+
+            <button id="shortenBtn">
+                Shorten URL
+            </button>
+
+            <div id="result"></div>
+
+        </section>
+
+        <section id="history">
+
+            <h2>URL History</h2>
+
+            <button id="historyBtn">
+                Show History
+            </button>
+
+            <div id="historyList"></div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>LinkShort - URL Management</p>
+    </footer>
 
     <script src="script.js"></script>
+
 </body>
 </html>
